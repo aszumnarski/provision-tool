@@ -46,8 +46,6 @@ export const Button = () => {
     setApplicationData(null);
     setAtt(null);
     setFormErrors({});
-  };
-
   const post = async () => {
 
     const changedOn = new Date().toISOString().slice(0, 10).replace(/-/g, "");
