@@ -28,10 +28,9 @@ export const Button = () => {
   const { url, query } = dataset;
 
   const resetForm = async () => {
-    
-  console.log("resetForm", {
-    defaultValues,
-  });
+    console.log("resetForm", {
+      defaultValues,
+    });
 
     if (!defaultValues) {
       console.log("NO DEFAULT VALUES");
@@ -41,15 +40,15 @@ export const Button = () => {
     console.log("RESETTING", {
       defaultValue: defaultValues?.["0lCarryFwd"],
     });
-    
+
     await setFormValues(defaultValues, true);
     setApplicationData(null);
     setAtt(null);
     setFormErrors({});
+  };
   const post = async () => {
-
     const changedOn = new Date().toISOString().slice(0, 10).replace(/-/g, "");
-    const payload = {...formValues,changedOn,};
+    const payload = { ...formValues, changedOn };
 
     const res = await postData(url || "/protool", payload);
     if (!res) {
@@ -128,15 +127,12 @@ export const Button = () => {
   };
 
   useEffect(() => {
-
-
-    
-  console.log(
-    "mode changed",
-    formValues.mode,
-    "defaultValues",
-    defaultValues);
-  
+    console.log(
+      "mode changed",
+      formValues.mode,
+      "defaultValues",
+      defaultValues
+    );
 
     if (formValues.mode === "create") resetForm();
   }, [formValues.mode]);
