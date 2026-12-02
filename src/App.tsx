@@ -1,25 +1,23 @@
 import { useState } from "react";
 import "./App.css";
-import { config } from "./config";
 import { Form } from "./components/Form/Form";
-import { FormContext } from "./context";
+import { FormContext, type FormValues, type ValidationPatterns } from "./context";
 import { Loader } from "./components/Loader/Loader";
 import { Modal } from "./components/Modal/Modal";
-import type { IOption, TAttachment } from "./components/Field/Field";
+import type { IAppConfig, IApplicationData, IAttachment } from "./types";
 import { useFormValues } from "./utils/session-storage";
 
 declare const APP_VERSION: string;
 
 function App() {
-  const [formValues, _setFormValues] = useState<Record<string, string> | {}>(
-    {},
-  );
+  const [formValues, _setFormValues] = useState<Record<string, string>>({});
+  const [applicationData, setApplicationData] =useState<IApplicationData | null>(null);
   const [formErrors, setFormErrors] = useState<Record<string, string> | {}>({});
-  const [patterns, setPatterns] = useState<Record<string, string> | {}>({});
-  const [att, setAtt] = useState<TAttachment[] | null>(null);
-  const [userCompanyCodes, setUserCompanyCodes] = useState<IOption[]>([]);
+  const [patterns, setPatterns] = useState<ValidationPatterns>({});
+  const [att, setAtt] = useState<IAttachment[] | null>(null);
+  const [appConfig, setAppConfig] =useState<IAppConfig | null>(null);
   const [isLoading, setLoading] = useState(true);
-  const [defaultValues, setDefaultValues] = useState(null);
+  const [defaultValues, setDefaultValues] = useState<FormValues | null>(null);
   const [modalContent, setModalContent] = useState<Record<
     string,
     string
@@ -27,13 +25,11 @@ function App() {
 
   const setFormValues = async (values: any, shouldOverwrite?: boolean) => {
     const syncFormValues = useFormValues(values, shouldOverwrite);
-    //@ts-ignore
-    await _setFormValues(syncFormValues);
+    _setFormValues(syncFormValues);
   };
 
   const body = document.querySelector("body");
   const imgSource = body && body.dataset?.logo;
-  //@ts-ignore
   const { appNumber, message, locked } = formValues;
   const defaultMessage = `Application ${appNumber} is waiting for approval.`;
   const headerMessage = message || defaultMessage;
@@ -42,6 +38,8 @@ function App() {
       value={{
         formValues,
         setFormValues,
+        applicationData,
+        setApplicationData,
         defaultValues,
         setDefaultValues,
         formErrors,
@@ -50,8 +48,8 @@ function App() {
         setPatterns,
         att,
         setAtt,
-        userCompanyCodes,
-        setUserCompanyCodes,
+        appConfig,
+        setAppConfig,
         isLoading,
         setLoading,
         modalContent,
@@ -69,7 +67,7 @@ function App() {
           )}
           <div className="header-alert">{locked ? headerMessage : ""}</div>
         </div>
-        <Form rows={config.rows} />
+        <Form />
         <footer>Client version: {APP_VERSION}</footer>
       </div>
       <Modal />

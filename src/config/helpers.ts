@@ -1,3 +1,37 @@
+import { AmountCategory, type TAmountCategory, type IConditionalDisabled, type IDependentValue } from "../types";
+
+export const editableOnlyForCategory = (
+  category: TAmountCategory
+): IConditionalDisabled[] =>
+  Object.values(AmountCategory)
+    .filter(
+      (currentCategory) =>
+        currentCategory !== category
+    )
+    .map((currentCategory) => ({
+      conditions: [
+        {
+          category: currentCategory,
+        },
+      ],
+    }));
+
+    
+export const clearValueForOtherCategories = (
+  category: TAmountCategory
+): IDependentValue[] =>
+  Object.values(AmountCategory)
+    .filter((c) => c !== category)
+    .map((c) => ({
+      conditions: [
+        {
+          category: c,
+        },
+      ],
+      valueFrom: "",
+    }));
+
+
 export const required = (message?: string) => {
   return {
     reg: "required",

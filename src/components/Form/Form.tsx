@@ -1,42 +1,35 @@
-import { useContext, useEffect, type FormEventHandler } from "react";
-import { FormContext } from "../../context";
+import { useEffect, useState, type FormEventHandler } from "react";
 import "./Form.css";
 import type { IRow } from "../Row/Row";
 import { Row } from "../Row/Row";
-import type { IField, IPattern } from "../Field/Field";
+import type { IInitResponse, IPattern } from "../../types";
+import { useFormContext } from "../../context/useFormContext";
+import { buildRows } from "../../utils/layoutBuilder";
 
-export interface IForm {
-  rows: IRow[];
-}
 
-export function Form({ rows }: IForm) {
+export interface IForm {}
+
+export function Form() {
   const isDebug = window.location.search.includes("debug=true");
+  const [rows, setRows] = useState<IRow[]>([]);
   const { dataset } = document.querySelector("body") || {
     dataset: { url: "/", query: "appno", init: "init" },
   };
   const { url, query, init } = dataset;
-  const {
-    //@ts-ignore
-    formValues,
-    //@ts-ignore
-    setFormValues,
-    //@ts-ignore
-    formErrors,
-    //@ts-ignore
-    setFormErrors,
-    //@ts-ignore
-    patterns,
-    //@ts-ignore
-    setPatterns,
-    //@ts-ignore
-    setUserCompanyCodes,
-    //@ts-ignore
-    setLoading,
-    //@ts-ignore
-    setModalContent,
-  } = useContext(FormContext);
 
-  async function getData(url: string) {
+  const {
+    formValues,
+    setFormValues,
+    formErrors,
+    patterns,
+    setPatterns,
+    setAppConfig,
+    setLoading,
+    setModalContent,
+    setDefaultValues,
+  } = useFormContext();
+
+  async function getInitData(url: string): Promise<IInitResponse | undefined> {
     setLoading(true);
     try {
       const response = await fetch(url);
@@ -57,51 +50,55 @@ export function Form({ rows }: IForm) {
     }
   }
   const initializeValues = async () => {
-    const res = await getData(`${url}&${query}=${init}`);
-    setUserCompanyCodes(res.config.companyCodes);
+    const res = await getInitData(`${url}&${query}=${init}`);
+
+    if (!res) {
+      return;
+    }
+
+    const generatedRows = buildRows(res.layout);
+    setRows(generatedRows);
+    console.log(JSON.stringify(generatedRows, null, 2));
+    setAppConfig(res.config);
+
     const initialState = {
-      ...createFormState(rows, "initValue"),
-      user: res.data.user,
+      ...res.data,
       appCreator: res.data.user,
       locked: false,
       message: "",
     };
+
     await setFormValues(initialState);
-    setPatterns(createFormState(rows, "patterns"));
+    console.log("DEFAULT SNAPSHOT", initialState);
+    setDefaultValues({ ...initialState });
+    setPatterns(createPatternState(generatedRows));
   };
 
   useEffect(() => {
     initializeValues();
   }, []);
 
-  function createFormState(rows: IRow[], key: keyof IField) {
-    let values: Record<string, string | IPattern[]> = {};
-    rows.forEach((r) =>
-      r.columns.forEach((c) =>
-        c.fields.forEach((f) => {
-          const defaultVal =
-            key === "patterns"
-              ? []
-              : f.type === "number"
-                ? ""
-                : f.type === "select"
-                  ? f.options && f.options[0].value
-                  : "";
-          //@ts-ignore
-          values[f.name] = f[key as keyof typeof f] || defaultVal;
-        }),
-      ),
+  function createPatternState(rows: IRow[]): Record<string, IPattern[]> {
+    let values: Record<string, IPattern[]> = {};
+    rows.forEach((row) =>
+      row.columns.forEach((column) =>
+        column.fields.forEach((field) => {
+          values[field.name] = field.patterns || [];
+        })
+      )
     );
     return values;
   }
+
   const onSubmit: FormEventHandler<HTMLFormElement> = (e) => {
     e.preventDefault();
   };
+
   return formValues ? (
     <form onSubmit={onSubmit} className="form">
       <div className="row-wrapper">
         {rows.map((r, i) => (
-          <Row key={i} columns={r.columns} />
+          <Row key={i} title={r.title} columns={r.columns} isMatrix={r.isMatrix} />
         ))}
       </div>
 
