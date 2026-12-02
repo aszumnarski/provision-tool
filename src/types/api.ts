@@ -9,6 +9,14 @@ export interface IInitResponse {
 export interface ILayout {
   sections: ISectionConfig[];
   fields: Record<string, IFieldConfig>;
+  columns: IColumnConfig[];
+}
+
+export interface IColumnConfig {
+  key: string;
+  section: string;
+  index: number;
+  name: string;
 }
 
 export interface ISectionConfig {

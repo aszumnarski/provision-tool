@@ -10,8 +10,6 @@ import { DateInput } from "../Date/Date";
 import { Button } from "../Button/Button";
 import { getOptions, getFieldValue } from "../../utils/config-resolver";
 
-import { layout } from "../../config";
-
 import {
   type IField,
   type IOption,
@@ -95,17 +93,28 @@ export const Field = (props: IField) => {
     if (!props.calculatedValue?.date) return "";
 
     const dateField = props.calculatedValue.date;
+    const monthsToAdd = props.calculatedValue?.month;
     const dateValue = formValues[dateField];
 
     const baseDate = new Date(
       toDash(typeof dateValue === "string" ? dateValue : undefined) || today
     );
 
-    const targetDate = new Date(baseDate);
-    targetDate.setMonth(targetDate.getMonth() + props.calculatedValue.month);
-    const year = targetDate.getFullYear();
-    const monthStr = String(targetDate.getMonth() + 1).padStart(2, "0");
-    return `${year}${monthStr}`;
+    const totalMonths =
+    baseDate.getFullYear() * 12 +
+    baseDate.getMonth() +
+    monthsToAdd;
+
+    const year = Math.floor(totalMonths / 12);
+    const month = (totalMonths % 12) + 1;
+
+    return `${year}${String(month).padStart(2, "0")}`;
+
+    //const targetDate = new Date(baseDate);
+    //targetDate.setMonth(targetDate.getMonth() + props.calculatedValue.month);
+    //const year = targetDate.getFullYear();
+    //const monthStr = String(targetDate.getMonth() + 1).padStart(2, "0");
+    //return `${year}${monthStr}`;
   };
 
   const getSum = () => {
@@ -281,7 +290,7 @@ export const Field = (props: IField) => {
     }
   });
 
-  const fieldLayout = props.layout || layout || "vertical";
+  const fieldLayout = props.layout || "vertical";
   const Component = typeMap[props.type];
 
   if (!Component) return "";

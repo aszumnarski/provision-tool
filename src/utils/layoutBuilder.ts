@@ -14,9 +14,7 @@ export function buildRows(layout: ILayout): IRow[] {
     .sort((a, b) => a.displayOrder - b.displayOrder)
     .map((section) => {
       const sectionFields = Object.values(layout.fields).filter(
-        (field) =>
-          field.visible &&
-          field.section === section.key
+        (field) => field.visible && field.section === section.key
       );
 
       const maxColumn = Math.max(
@@ -24,34 +22,36 @@ export function buildRows(layout: ILayout): IRow[] {
         1
       );
 
-      const columns = Array.from(
-        { length: maxColumn },
-        (_, index) => {
-          const columnNumber = index + 1;
+      const columns = Array.from({ length: maxColumn }, (_, index) => {
+        const columnNumber = index + 1;
 
-          return {
-            fields: sectionFields
-              .filter((field) => field.column === columnNumber)
-              .sort((a, b) => a.position - b.position)
-              .map((field) => {
-                const definition = fieldMap[field.key];
+        const header = layout.columns.find(
+          (c) => c.section === section.key && c.index === columnNumber
+        )?.name;
 
-                if (!definition) {
-                  console.error(
-                    `[layoutBuilder] Missing frontend field definition for '${field.key}'`,
-                    {
-                      fieldKey: field.key,
-                      backendConfig: field,
-                    }
-                  );
-                }
+        return {
+          header,
+          fields: sectionFields
+            .filter((field) => field.column === columnNumber)
+            .sort((a, b) => a.position - b.position)
+            .map((field) => {
+              const definition = fieldMap[field.key];
 
-                return definition;
-              })
-              .filter(Boolean),
-          };
-        }
-      );
+              if (!definition) {
+                console.error(
+                  `[layoutBuilder] Missing frontend field definition for '${field.key}'`,
+                  {
+                    fieldKey: field.key,
+                    backendConfig: field,
+                  }
+                );
+              }
+
+              return definition;
+            })
+            .filter(Boolean),
+        };
+      });
 
       return {
         title: section.title ?? undefined,
