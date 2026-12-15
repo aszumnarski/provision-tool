@@ -1,0 +1,60 @@
+.application-list {
+    padding: 24px;
+    width: 100%;
+    box-sizing: border-box;
+  }
+  
+  .application-list h2 {
+    margin-bottom: 8px;
+  }
+  
+  .application-list p {
+    color: #666;
+    margin-bottom: 20px;
+  }
+  
+  .application-list table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 14px;
+  }
+  
+  .application-list th {
+    background: #f3f5f7;
+    padding: 12px;
+    text-align: left;
+    font-weight: 600;
+    border-bottom: 2px solid #ddd;
+  }
+  
+  .application-list td {
+    padding: 12px;
+    border-bottom: 1px solid #e5e5e5;
+  }
+  
+  .application-list tbody tr:hover {
+    background: #f5f9ff;
+  }
+  
+  .application-list__error {
+    color: #c62828;
+    padding: 20px;
+  }
+  .application-list__link {
+    border: none;
+    background: transparent;
+    color: #0066cc;
+    cursor: pointer;
+    font: inherit;
+    font-weight: 600;
+    padding: 0;
+  }
+  
+  .application-list__link:hover {
+    text-decoration: underline;
+  }
+  
+  .application-list__link:focus-visible {
+    outline: 2px solid #0066cc;
+    outline-offset: 3px;
+  }
